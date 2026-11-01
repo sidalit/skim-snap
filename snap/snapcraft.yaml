@@ -1,0 +1,89 @@
+name: skim
+base: core26
+version: '5.9.0'
+title: skim
+icon: snap/gui/skim.png
+summary: Fuzzy finder for the terminal, written in Rust
+description: |
+  skim (sk) is an interactive fuzzy finder. It reads a list of lines from
+  standard input or from a command, lets you filter them as you type, and
+  prints the selected lines. It supports multi-select, previews, custom key
+  bindings, regex and exact matching, and shell integrations.
+
+  The upstream command is called `sk`. This snap provides it as `skim`; to
+  use the upstream name, run:
+
+     sudo snap alias skim sk
+
+  **Examples**
+
+     git log --oneline | skim
+     vim "$(skim)"
+     skim --preview 'cat {}' --multi
+     skim --filter main < files.txt
+
+  **Shell integration**
+
+  Key bindings (CTRL-T, CTRL-R, ALT-C) call `sk`, so create the alias first,
+  then add this line to ~/.bashrc (zsh and fish are also supported):
+
+     eval "$(sk --shell bash --shell-bindings)"
+
+  **Commands run inside the snap**
+
+  Without piped input, skim runs $SKIM_DEFAULT_COMMAND (default: `find .`).
+  That command, `--cmd`, `--preview` and `execute(...)` bindings run inside
+  the snap, where only basic tools such as find, grep, sed, cat and ls are
+  available. Host programs such as fd, rg, bat or git are not; pipe their
+  output into skim instead.
+
+  **File access**
+
+  skim can read files in your home directory. To also browse USB drives and
+  other removable media (/media, /mnt), run:
+
+     sudo snap connect skim:removable-media
+license: MIT
+grade: stable
+confinement: strict
+website: https://github.com/skim-rs/skim
+source-code:
+  - https://github.com/skim-rs/skim
+  - https://github.com/sidalit/skim-snap
+issues:
+  - https://github.com/skim-rs/skim/issues
+  - https://github.com/sidalit/skim-snap/issues
+contact: https://github.com/sidalit/skim-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  ppc64el:
+  riscv64:
+  s390x:
+
+apps:
+  skim:
+    command: bin/sk
+    completer: share/bash-completion/completions/skim
+    plugs:
+      - home
+      - network-bind
+      - removable-media
+
+parts:
+  skim:
+    plugin: rust
+    source: https://github.com/skim-rs/skim.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    rust-channel: '1.99.1'
+    rust-ignore-toolchain-file: true
+    build-packages:
+      - build-essential
+    override-build: |
+      craftctl default
+      "$CRAFT_PART_INSTALL/bin/sk" --shell bash \
+        | sed 's/ sk$/ sk skim/' \
+        | install -Dm644 /dev/stdin "$CRAFT_PART_INSTALL/share/bash-completion/completions/skim"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/skim/LICENSE"
