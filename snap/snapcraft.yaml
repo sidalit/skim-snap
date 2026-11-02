@@ -58,10 +58,6 @@ contact: https://github.com/sidalit/skim-snap/issues
 platforms:
   amd64:
   arm64:
-  armhf:
-  ppc64el:
-  riscv64:
-  s390x:
 
 apps:
   skim:
