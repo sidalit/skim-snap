@@ -73,7 +73,7 @@ parts:
     plugin: rust
     source: https://github.com/skim-rs/skim.git
     source-tag: v$SNAPCRAFT_PROJECT_VERSION
-    rust-channel: '1.99.1'
+    rust-channel: stable
     rust-ignore-toolchain-file: true
     build-packages:
       - build-essential
